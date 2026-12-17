@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Usulan Pembelian Buku Perpustakaan (DDC)</title>
+  <style>
+    :root {
+      --bg-page: #fff5f8;
+      --bg-card: #ffffff;
+      --bg-soft: #fde8ef;
+      --border: #f3c4d6;
+      --primary: #c2185b;
+      --primary-hover: #9c1147;
+      --secondary: #f8d0df;
+      --secondary-hover: #f2b7cd;
+      --text-main: #2d1420;
+      --text-muted: #6b4656;
+      --danger: #b71c1c;
+      --danger-hover: #8e1515;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn-label {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover {
+      background-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    /* Ringkasan Kategori DDC */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1100px) {
+      .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .cat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .cat-card:hover {
+      background-color: var(--bg-soft);
+      border-color: var(--primary);
+    }
+
+    .cat-card.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cat-card .cat-code {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cat-card .cat-count {
+      background-color: var(--bg-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .cat-card.active .cat-count {
+      background-color: #ffffff;
+      color: var(--primary);
+    }
+
+    .cat-card .cat-name {
+      font-size: 0.82rem;
+      margin-top: 4px;
+      color: var(--text-muted);
+    }
+
+    .cat-card.active .cat-name {
+      color: #ffe4ee;
+    }
+
+    /* Card Umum */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.span-2 {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background-color: #fffafd;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #f08cb2;
+      border-color: var(--primary);
+      background-color: #ffffff;
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-height: 1.1em;
+    }
+
+    .form-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .filter-controls input[type="text"] {
+      min-width: 260px;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .summary-pill {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+      background-color: var(--bg-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Pesan Notifikasi */
+    .notice {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    .notice.success {
+      background-color: #edf7ed;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+    }
+
+    .notice.error {
+      background-color: #fdecea;
+      border: 1px solid #ef9a9a;
+      color: #8e1515;
+    }
+
+    /* Tabel Layar */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #fff9fb;
+    }
+
+    tfoot td {
+      background-color: var(--bg-soft);
+      font-weight: 700;
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .center {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 12px;
+    }
+
+    /* Area Impor Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(45, 20, 32, 0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      color: var(--primary);
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .modal .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .modal .radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Area Cetak Khusus (Disembunyikan di Layar) */
+    #print-area {
+      display: none;
+    }
+
+    /* Aturan Cetak: Hitam Putih, F4 Landscape (330 x 215 mm) */
+    @media print {
+      @page {
+        size: 330mm 215mm;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 9pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+      }
+
+      #print-area h1 {
+        text-align: center;
+        font-size: 14pt;
+        margin: 0 0 4pt 0;
+        color: #000000 !important;
+      }
+
+      #print-area .print-subtitle {
+        text-align: center;
+        font-size: 9pt;
+        margin: 0 0 12pt 0;
+        color: #000000 !important;
+      }
+
+      #print-area table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10pt;
+        font-size: 8.5pt;
+      }
+
+      #print-area thead {
+        display: table-header-group;
+      }
+
+      #print-area tr {
+        page-break-inside: avoid;
+      }
+
+      #print-area th,
+      #print-area td {
+        border: 1px solid #000000 !important;
+        padding: 4pt 5pt;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+
+      #print-area th {
+        font-weight: 700;
+        text-align: center;
+      }
+
+      #print-area .print-cat-row td {
+        font-weight: 700;
+        background: #ffffff !important;
+        border-top: 1.5pt solid #000000 !important;
+      }
+
+      #print-area .print-grand-total td {
+        font-weight: 700;
+        border-top: 1.5pt solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container no-print">
+    <header>
+      <div>
+        <h1>Daftar Usulan Pembelian Buku Perpustakaan</h1>
+        <p>Pengelompokan otomatis berdasarkan Dewey Decimal Classification (DDC) • Data tersimpan lokal di browser ini</p>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn-secondary" id="btn-export-csv">Ekspor CSV</button>
+        <button type="button" class="btn-secondary" id="btn-open-import">Impor CSV</button>
+        <button type="button" class="btn-primary" id="btn-print">Cetak F4 Landscape</button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice" role="status"></div>
+
+    <!-- 10 Kategori DDC -->
+    <section class="categories-grid" id="categories-grid" aria-label="Ringkasan kategori DDC"></section>
+
+    <!-- Form Tambah / Ubah Buku -->
+    <section class="card">
+      <h2 id="form-title">Tambah Buku Baru</h2>
+      <form id="book-form" autocomplete="off">
+        <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ddc">Nomor DDC *</label>
+            <input type="text" id="ddc" placeholder="Contoh: 005 atau 530.1" required>
+            <div class="helper-text" id="ddc-preview">Kategori otomatis akan muncul di sini</div>
+          </div>
+          <div class="form-group span-2">
+            <label for="judul">Judul Buku *</label>
+            <input type="text" id="judul" required>
+          </div>
+          <div class="form-group">
+            <label for="pengarang">Pengarang *</label>
+            <input type="text" id="pengarang" required>
+          </div>
+          <div class="form-group">
+            <label for="penerbit">Penerbit</label>
+            <input type="text" id="penerbit">
+          </div>
+          <div class="form-group">
+            <label for="tahun">Tahun Terbit</label>
+            <input type="text" id="tahun" maxlength="4" inputmode="numeric" placeholder="Contoh: 2025">
+          </div>
+          <div class="form-group">
+            <label for="isbn">ISBN</label>
+            <input type="text" id="isbn" placeholder="Contoh: 978-602-...">
+          </div>
+          <div class="form-group">
+            <label for="jumlah">Jumlah Eksemplar *</label>
+            <input type="number" id="jumlah" min="1" step="1" value="1" required>
+          </div>
+          <div class="form-group">
+            <label for="harga">Harga Satuan (Rp) *</label>
+            <input type="number" id="harga" min="0" step="1" value="0" required>
+          </div>
+          <div class="form-group span-2">
+            <label for="keterangan">Keterangan</label>
+            <input type="text" id="keterangan" placeholder="Opsional">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="btn-submit">Simpan Buku</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-edit" style="display:none;">Batal Ubah</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Daftar Buku -->
+    <section class="card">
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <input type="text" id="search-input" placeholder="Cari judul atau pengarang...">
+          <select id="filter-category" aria-label="Saring per kategori DDC">
+            <option value="">Semua Kategori DDC</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" id="btn-reset-filter">Reset Filter</button>
+        </div>
+        <div class="summary-pill" id="summary-pill">0 judul • 0 eksemplar • Rp0</div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nomor DDC</th>
+              <th>Judul</th>
+              <th>Pengarang</th>
+              <th>Penerbit</th>
+              <th>Tahun</th>
+              <th>ISBN</th>
+              <th class="num">Eksemplar</th>
+              <th class="num">Harga Satuan</th>
+              <th class="num">Total Harga</th>
+              <th>Keterangan</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="book-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" class="num">Total Keseluruhan (Data Ditampilkan)</td>
+              <td class="num" id="foot-qty">0</td>
+              <td></td>
+              <td class="num" id="foot-total">Rp0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Impor CSV -->
+  <div class="modal-backdrop no-print" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal">
+      <h3 id="import-title">Impor Data CSV</h3>
+      <p>Pilih file CSV dengan pemisah titik koma (<code>;</code>) dan format kolom yang sama dengan hasil Ekspor CSV.</p>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="csv-file-input">File CSV</label>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv">
+      </div>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="import-mode" value="append" checked>
+          <span><strong>Tambah ke data yang ada</strong><br><small>Baris baru akan digabungkan dengan daftar saat ini.</small></span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="import-mode" value="replace">
+          <span><strong>Timpa semua data</strong><br><small>Menghapus daftar lama dan menggantinya dengan isi file CSV.</small></span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-close-import">Batal</button>
+        <button type="button" class="btn-primary" id="btn-process-import">Proses Impor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area Khusus Cetak -->
+  <div id="print-area">
+    <h1>DAFTAR USULAN PEMBELIAN BUKU</h1>
+    <div class="print-subtitle" id="print-meta"></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 3%;">No</th>
+          <th style="width: 7%;">DDC</th>
+          <th style="width: 22%;">Judul</th>
+          <th style="width: 14%;">Pengarang</th>
+          <th style="width: 12%;">Penerbit</th>
+          <th style="width: 5%;">Tahun</th>
+          <th style="width: 10%;">ISBN</th>
+          <th style="width: 5%;">Jml</th>
+          <th style="width: 8%;">Harga Satuan</th>
+          <th style="width: 8%;">Total Harga</th>
+          <th style="width: 6%;">Ket.</th>
+        </tr>
+      </thead>
+      <tbody id="print-tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "usulan_buku_perpustakaan_ddc_v1";
+
+      const DDC_CATEGORIES = [
+        { code: "000", name: "Komputer, informasi, dan karya umum" },
+        { code: "100", name: "Filsafat dan psikologi" },
+        { code: "200", name: "Agama" },
+        { code: "300", name: "Ilmu sosial" },
+        { code: "400", name: "Bahasa" },
+        { code: "500", name: "Sains" },
+        { code: "600", name: "Teknologi" },
+        { code: "700", name: "Seni dan rekreasi" },
+        { code: "800", name: "Sastra" },
+        { code: "900", name: "Sejarah dan geografi" }
+      ];
+
+      const CSV_HEADERS = [
+        "Nomor DDC",
+        "Judul",
+        "Pengarang",
+        "Penerbit",
+        "Tahun Terbit",
+        "ISBN",
+        "Jumlah Eksemplar",
+        "Harga Satuan",
+        "Keterangan"
+      ];
+
+      let books = loadBooks();
+      let activeCategory = "";
+
+      // Elemen DOM
+      const categoriesGrid = document.getElementById("categories-grid");
+      const filterCategory = document.getElementById("filter-category");
+      const searchInput = document.getElementById("search-input");
+      const btnResetFilter = document.getElementById("btn-reset-filter");
+      const bookForm = document.getElementById("book-form");
+      const formTitle = document.getElementById("form-title");
+      const editIdInput = document.getElementById("edit-id");
+      const ddcInput = document.getElementById("ddc");
+      const ddcPreview = document.getElementById("ddc-preview");
+      const judulInput = document.getElementById("judul");
+      const pengarangInput = document.getElementById("pengarang");
+      const penerbitInput = document.getElementById("penerbit");
+      const tahunInput = document.getElementById("tahun");
+      const isbnInput = document.getElementById("isbn");
+      const jumlahInput = document.getElementById("jumlah");
+      const hargaInput = document.getElementById("harga");
+      const keteranganInput = document.getElementById("keterangan");
+      const btnSubmit = document.getElementById("btn-submit");
+      const btnCancelEdit = document.getElementById("btn-cancel-edit");
+      const bookTbody = document.getElementById("book-tbody");
+      const footQty = document.getElementById("foot-qty");
+      const footTotal = document.getElementById("foot-total");
+      const summaryPill = document.getElementById("summary-pill");
+      const noticeEl = document.getElementById("notice");
+      const btnExportCsv = document.getElementById("btn-export-csv");
+      const btnOpenImport = document.getElementById("btn-open-import");
+      const btnCloseImport = document.getElementById("btn-close-import");
+      const btnProcessImport = document.getElementById("btn-process-import");
+      const importModal = document.getElementById("import-modal");
+      const csvFileInput = document.getElementById("csv-file-input");
+      const btnPrint = document.getElementById("btn-print");
+      const printTbody = document.getElementById("print-tbody");
+      const printMeta = document.getElementById("print-meta");
+
+      function loadBooks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveBooks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function getCategoryCode(ddcText) {
+        const cleaned = String(ddcText || "").trim();
+        if (!cleaned) return "";
+        const firstChar = cleaned.charAt(0);
+        if (firstChar >= "0" && firstChar <= "9") {
+          return firstChar + "00";
+        }
+        return "";
+      }
+
+      function getCategoryName(code) {
+        const found = DDC_CATEGORIES.find(c => c.code === code);
+        return found ? found.name : "Tidak diketahui";
+      }
+
+      function formatRupiah(num) {
+        const value = Number(num) || 0;
+        return "Rp" + value.toLocaleString("id-ID");
+      }
+
+      function showNotice(message, type) {
+        noticeEl.textContent = message;
+        noticeEl.className = "notice show " + (type === "error" ? "error" : "success");
+      }
+
+      function clearNotice() {
+        noticeEl.className = "notice";
+        noticeEl.textContent = "";
+      }
+
+      function initCategorySelect() {
+        DDC_CATEGORIES.forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat.code;
+          opt.textContent = cat.code + " - " + cat.name;
+          filterCategory.appendChild(opt);
+        });
+      }
+
+      function updateDdcPreview() {
+        const val = ddcInput.value.trim();
+        if (!val) {
+          ddcPreview.textContent = "Kategori otomatis akan muncul di sini";
+          return;
+        }
+        const code = getCategoryCode(val);
+        if (code) {
+          ddcPreview.textContent = "Kategori: " + code + " - " + getCategoryName(code);
+        } else {
+          ddcPreview.textContent = "Nomor DDC harus diawali angka 0 sampai 9.";
+        }
+      }
+
+      function renderCategories() {
+        const counts = {};
+        DDC_CATEGORIES.forEach(c => { counts[c.code] = 0; });
+        books.forEach(book => {
+          const code = getCategoryCode(book.ddc);
+          if (counts[code] !== undefined) counts[code] += 1;
+        });
+
+        categoriesGrid.textContent = "";
+        DDC_CATEGORIES.forEach(cat => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-card" + (activeCategory === cat.code ? " active" : "");
+
+          const top = document.createElement("div");
+          top.className = "cat-code";
+
+          const codeSpan = document.createElement("span");
+          codeSpan.textContent = cat.code;
+
+          const countSpan = document.createElement("span");
+          countSpan.className = "cat-count";
+          countSpan.textContent = counts[cat.code] + " judul";
+
+          top.appendChild(codeSpan);
+          top.appendChild(countSpan);
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "cat-name";
+          nameDiv.textContent = cat.name;
+
+          btn.appendChild(top);
+          btn.appendChild(nameDiv);
+
+          btn.addEventListener("click", function () {
+            activeCategory = activeCategory === cat.code ? "" : cat.code;
+            filterCategory.value = activeCategory;
+            renderAll();
+          });
+
+          categoriesGrid.appendChild(btn);
+        });
+      }
+
+      function getFilteredBooks() {
+        const q = searchInput.value.trim().toLowerCase();
+        return books.filter(book => {
+          const matchCat = !activeCategory || getCategoryCode(book.ddc) === activeCategory;
+          const matchSearch = !q ||
+            String(book.judul || "").toLowerCase().includes(q) ||
+            String(book.pengarang || "").toLowerCase().includes(q);
+          return matchCat && matchSearch;
+        });
+      }
+
+      function createTextCell(text, className) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (className) td.className = className;
+        return td;
+      }
+
+      function renderTable() {
+        const filtered = getFilteredBooks();
+        bookTbody.textContent = "";
+
+        let totalQty = 0;
+        let grandTotal = 0;
+
+        if (filtered.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 12;
+          td.className = "empty-state";
+          td.textContent = books.length === 0
+            ? "Belum ada data buku. Tambahkan buku menggunakan formulir di atas atau impor file CSV."
+            : "Tidak ada buku yang sesuai dengan pencarian atau filter kategori.";
+          tr.appendChild(td);
+          bookTbody.appendChild(tr);
+        } else {
+          filtered.forEach((book, idx) => {
+            const qty = Number(book.jumlah) || 0;
+            const price = Number(book.harga) || 0;
+            const rowTotal = qty * price;
+            totalQty += qty;
+            grandTotal += rowTotal;
+
+            const tr = document.createElement("tr");
+            tr.appendChild(createTextCell(String(idx + 1), "center"));
+            tr.appendChild(createTextCell(String(book.ddc || "")));
+            tr.appendChild(createTextCell(String(book.judul || "")));
+            tr.appendChild(createTextCell(String(book.pengarang || "")));
+            tr.appendChild(createTextCell(String(book.penerbit || "")));
+            tr.appendChild(createTextCell(String(book.tahun || ""), "center"));
+            tr.appendChild(createTextCell(String(book.isbn || "")));
+            tr.appendChild(createTextCell(qty.toLocaleString("id-ID"), "num"));
+            tr.appendChild(createTextCell(formatRupiah(price), "num"));
+            tr.appendChild(createTextCell(formatRupiah(rowTotal), "num"));
+            tr.appendChild(createTextCell(String(book.keterangan || "")));
+
+            const actionTd = document.createElement("td");
+            actionTd.className = "center";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-secondary btn-sm";
+            editBtn.textContent = "Ubah";
+            editBtn.style.marginRight = "4px";
+            editBtn.addEventListener("click", function () { startEdit(book.id); });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-danger btn-sm";
+            delBtn.textContent = "Hapus";
+            delBtn.addEventListener("click", function () { deleteBook(book.id); });
+
+            actionTd.appendChild(editBtn);
+            actionTd.appendChild(delBtn);
+            tr.appendChild(actionTd);
+
+            bookTbody.appendChild(tr);
+          });
+        }
+
+        footQty.textContent = totalQty.toLocaleString("id-ID");
+        footTotal.textContent = formatRupiah(grandTotal);
+        summaryPill.textContent = filtered.length + " judul • " + totalQty.toLocaleString("id-ID") + " eksemplar • " + formatRupiah(grandTotal);
+      }
+
+      function renderAll() {
+        renderCategories();
+        renderTable();
+      }
+
+      function resetForm() {
+        bookForm.reset();
+        editIdInput.value = "";
+        jumlahInput.value = "1";
+        hargaInput.value = "0";
+        formTitle.textContent = "Tambah Buku Baru";
+        btnSubmit.textContent = "Simpan Buku";
+        btnCancelEdit.style.display = "none";
+        updateDdcPreview();
+      }
+
+      function startEdit(id) {
+        const book = books.find(b => b.id === id);
+        if (!book) return;
+        editIdInput.value = book.id;
+        ddcInput.value = String(book.ddc || "");
+        judulInput.value = String(book.judul || "");
+        pengarangInput.value = String(book.pengarang || "");
+        penerbitInput.value = String(book.penerbit || "");
+        tahunInput.value = String(book.tahun || "");
+        isbnInput.value = String(book.isbn || "");
+        jumlahInput.value = String(book.jumlah || 1);
+        hargaInput.value = String(book.harga || 0);
+        keteranganInput.value = String(book.keterangan || "");
+
+        formTitle.textContent = "Ubah Data Buku";
+        btnSubmit.textContent = "Simpan Perubahan";
+        btnCancelEdit.style.display = "inline-flex";
+        updateDdcPreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        judulInput.focus();
+      }
+
+      function deleteBook(id) {
+        const book = books.find(b => b.id === id);
+        if (!book) return;
+        const ok = window.confirm('Hapus buku "' + book.judul + '" dari daftar?');
+        if (!ok) return;
+        books = books.filter(b => b.id !== id);
+        saveBooks();
+        if (editIdInput.value === id) resetForm();
+        renderAll();
+        showNotice("Buku berhasil dihapus.", "success");
+      }
+
+      // Submit Form
+      bookForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearNotice();
+
+        const ddc = ddcInput.value.trim();
+        const catCode = getCategoryCode(ddc);
+        if (!catCode) {
+          showNotice("Nomor DDC wajib diawali angka 0 sampai 9 (contoh: 005, 530, atau 813).", "error");
+          ddcInput.focus();
+          return;
+        }
+
+        const judul = judulInput.value.trim();
+        const pengarang = pengarangInput.value.trim();
+        if (!judul || !pengarang) {
+          showNotice("Judul dan pengarang wajib diisi.", "error");
+          return;
+        }
+
+        const jumlah = parseInt(jumlahInput.value, 10);
+        const harga = parseInt(hargaInput.value, 10);
+        if (isNaN(jumlah) || jumlah < 1) {
+          showNotice("Jumlah eksemplar minimal 1.", "error");
+          return;
+        }
+        if (isNaN(harga) || harga < 0) {
+          showNotice("Harga satuan tidak boleh negatif.", "error");
+          return;
+        }
+
+        const record = {
+          id: editIdInput.value || generateId(),
+          ddc: ddc, // Disimpan sebagai teks agar "005" tetap "005"
+          judul: judul,
+          pengarang: pengarang,
+          penerbit: penerbitInput.value.trim(),
+          tahun: tahunInput.value.trim(),
+          isbn: isbnInput.value.trim(),
+          jumlah: jumlah,
+          harga: harga,
+          keterangan: keteranganInput.value.trim()
+        };
+
+        if (editIdInput.value) {
+          const idx = books.findIndex(b => b.id === editIdInput.value);
+          if (idx !== -1) books[idx] = record;
+          showNotice("Perubahan data buku berhasil disimpan.", "success");
+        } else {
+          books.push(record);
+          showNotice("Buku baru berhasil ditambahkan.", "success");
+        }
+
+        saveBooks();
+        resetForm();
+        renderAll();
+      });
+
+      btnCancelEdit.addEventListener("click", resetForm);
+      ddcInput.addEventListener("input", updateDdcPreview);
+      searchInput.addEventListener("input", renderTable);
+      filterCategory.addEventListener("change", function () {
+        activeCategory = filterCategory.value;
+        renderAll();
+      });
+      btnResetFilter.addEventListener("click", function () {
+        activeCategory = "";
+        filterCategory.value = "";
+        searchInput.value = "";
+        renderAll();
+      });
+
+      // Ekspor CSV (UTF-8 dengan BOM, pemisah titik koma)
+      function escapeCsvField(value) {
+        const str = String(value == null ? "" : value);
+        if (str.includes(";") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      btnExportCsv.addEventListener("click", function () {
+        clearNotice();
+        if (books.length === 0) {
+          showNotice("Belum ada data buku untuk diekspor.", "error");
+          return;
+        }
+
+        const lines = [];
+        lines.push(CSV_HEADERS.map(escapeCsvField).join(";"));
+        books.forEach(book => {
+          const row = [
+            String(book.ddc || ""),
+            book.judul || "",
+            book.pengarang || "",
+            book.penerbit || "",
+            book.tahun || "",
+            book.isbn || "",
+            book.jumlah,
+            book.harga,
+            book.keterangan || ""
+          ];
+          lines.push(row.map(escapeCsvField).join(";"));
+        });
+
+        const csvContent = "\uFEFF" + lines.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = "daftar-usulan-buku-" + dateStr + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showNotice("File CSV berhasil diekspor.", "success");
+      });
+
+      // Parser CSV titik koma dengan dukungan tanda kutip
+      function parseSemicolonCsv(text) {
+        const cleanText = text.replace(/^\uFEFF/, "");
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          const next = cleanText[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ";") {
+              row.push(field);
+              field = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (inQuotes) {
+          return { error: "Format CSV rusak: ada tanda kutip yang tidak ditutup.", rows: [] };
+        }
+
+        if (field !== "" || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        return { error: null, rows: rows };
+      }
+
+      btnOpenImport.addEventListener("click", function () {
+        csvFileInput.value = "";
+        importModal.classList.add("open");
+      });
+
+      btnCloseImport.addEventListener("click", function () {
+        importModal.classList.remove("open");
+      });
+
+      btnProcessImport.addEventListener("click", function () {
+        clearNotice();
+        const file = csvFileInput.files[0];
+        if (!file) {
+          showNotice("Pilih file CSV terlebih dahulu.", "error");
+          return;
+        }
+
+        const mode = document.querySelector('input[name="import-mode"]:checked').value;
+        const reader = new FileReader();
+
+        reader.onload = function (evt) {
+          const content = String(evt.target.result || "");
+          const parsed = parseSemicolonCsv(content);
+          if (parsed.error) {
+            importModal.classList.remove("open");
+            showNotice(parsed.error, "error");
+            return;
+          }
+
+          if (parsed.rows.length <= 1) {
+            importModal.classList.remove("open");
+            showNotice("File CSV tidak berisi data buku.", "error");
+            return;
+          }
+
+          const validBooks = [];
+          const errors = [];
+
+          // Baris 1 adalah header
+          for (let i = 1; i < parsed.rows.length; i++) {
+            const lineNum = i + 1;
+            const cols = parsed.rows[i];
+
+            // Lewati baris benar-benar kosong
+            if (cols.every(c => String(c || "").trim() === "")) {
+              continue;
+            }
+
+            if (cols.length < 9) {
+              errors.push("Baris " + lineNum + ": jumlah kolom kurang dari 9.");
+              continue;
+            }
+
+            const ddc = String(cols[0] || "").trim();
+            const judul = String(cols[1] || "").trim();
+            const pengarang = String(cols[2] || "").trim();
+            const penerbit = String(cols[3] || "").trim();
+            const tahun = String(cols[4] || "").trim();
+            const isbn = String(cols[5] || "").trim();
+            const jumlahRaw = String(cols[6] || "").trim();
+            const hargaRaw = String(cols[7] || "").trim();
+            const keterangan = String(cols[8] || "").trim();
+
+            if (!getCategoryCode(ddc)) {
+              errors.push("Baris " + lineNum + ": Nomor DDC harus diawali angka 0-9.");
+              continue;
+            }
+            if (!judul || !pengarang) {
+              errors.push("Baris " + lineNum + ": Judul dan pengarang wajib diisi.");
+              continue;
+            }
+            const jumlah = parseInt(jumlahRaw, 10);
+            const harga = parseInt(hargaRaw, 10);
+            if (isNaN(jumlah) || jumlah < 1) {
+              errors.push("Baris " + lineNum + ": Jumlah eksemplar tidak valid.");
+              continue;
+            }
+            if (isNaN(harga) || harga < 0) {
+              errors.push("Baris " + lineNum + ": Harga satuan tidak valid.");
+              continue;
+            }
+
+            validBooks.push({
+              id: generateId(),
+              ddc: ddc,
+              judul: judul,
+              pengarang: pengarang,
+              penerbit: penerbit,
+              tahun: tahun,
+              isbn: isbn,
+              jumlah: jumlah,
+              harga: harga,
+              keterangan: keterangan
+            });
+          }
+
+          if (mode === "replace" && validBooks.length === 0) {
+            importModal.classList.remove("open");
+            showNotice("Impor dibatalkan karena tidak ada baris valid untuk menimpa data.\n" + errors.join("\n"), "error");
+            return;
+          }
+
+          if (mode === "replace") {
+            books = validBooks;
+          } else {
+            books = books.concat(validBooks);
+          }
+
+          saveBooks();
+          renderAll();
+          importModal.classList.remove("open");
+
+          let msg = "Berhasil mengimpor " + validBooks.length + " baris data buku.";
+          if (errors.length > 0) {
+            msg += "\nBaris yang ditolak:\n" + errors.join("\n");
+            showNotice(msg, "error");
+          } else {
+            showNotice(msg, "success");
+          }
+        };
+
+        reader.onerror = function () {
+          importModal.classList.remove("open");
+          showNotice("Gagal membaca file CSV.", "error");
+        };
+
+        reader.readAsText(file, "UTF-8");
+      });
+
+      // Cetak F4 Landscape dikelompokkan per kategori DDC
+      function buildPrintTable() {
+        printTbody.textContent = "";
+        const now = new Date();
+        printMeta.textContent = "Tanggal cetak: " + now.toLocaleDateString("id-ID", {
+          day: "2-digit", month: "long", year: "numeric"
+        });
+
+        let overallNo = 0;
+        let grandQty = 0;
+        let grandTotal = 0;
+
+        DDC_CATEGORIES.forEach(cat => {
+          const items = books
+            .filter(b => getCategoryCode(b.ddc) === cat.code)
+            .sort((a, b) => String(a.ddc).localeCompare(String(b.ddc), "id"));
+
+          if (items.length === 0) return;
+
+          const catRow = document.createElement("tr");
+          catRow.className = "print-cat-row";
+          const catTd = document.createElement("td");
+          catTd.colSpan = 11;
+          catTd.textContent = cat.code + " - " + cat.name + " (" + items.length + " judul)";
+          catRow.appendChild(catTd);
+          printTbody.appendChild(catRow);
+
+          items.forEach(book => {
+            overallNo += 1;
+            const qty = Number(book.jumlah) || 0;
+            const price = Number(book.harga) || 0;
+            const rowTotal = qty * price;
+            grandQty += qty;
+            grandTotal += rowTotal;
+
+            const tr = document.createElement("tr");
+            tr.appendChild(createTextCell(String(overallNo), "center"));
+            tr.appendChild(createTextCell(String(book.ddc || "")));
+            tr.appendChild(createTextCell(String(book.judul || "")));
+            tr.appendChild(createTextCell(String(book.pengarang || "")));
+            tr.appendChild(createTextCell(String(book.penerbit || "")));
+            tr.appendChild(createTextCell(String(book.tahun || ""), "center"));
+            tr.appendChild(createTextCell(String(book.isbn || "")));
+            tr.appendChild(createTextCell(qty.toLocaleString("id-ID"), "num"));
+            tr.appendChild(createTextCell(formatRupiah(price), "num"));
+            tr.appendChild(createTextCell(formatRupiah(rowTotal), "num"));
+            tr.appendChild(createTextCell(String(book.keterangan || "")));
+            printTbody.appendChild(tr);
+          });
+        });
+
+        if (overallNo === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 11;
+          td.className = "center";
+          td.textContent = "Belum ada data buku.";
+          tr.appendChild(td);
+          printTbody.appendChild(tr);
+        } else {
+          const totalRow = document.createElement("tr");
+          totalRow.className = "print-grand-total";
+          const labelTd = document.createElement("td");
+          labelTd.colSpan = 7;
+          labelTd.className = "num";
+          labelTd.textContent = "TOTAL KESELURUHAN (" + overallNo + " judul)";
+          totalRow.appendChild(labelTd);
+          totalRow.appendChild(createTextCell(grandQty.toLocaleString("id-ID"), "num"));
+          totalRow.appendChild(createTextCell(""));
+          totalRow.appendChild(createTextCell(formatRupiah(grandTotal), "num"));
+          totalRow.appendChild(createTextCell(""));
+          printTbody.appendChild(totalRow);
+        }
+      }
+
+      btnPrint.addEventListener("click", function () {
+        buildPrintTable();
+        window.print();
+      });
+
+      // Inisialisasi
+      initCategorySelect();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
